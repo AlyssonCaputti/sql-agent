@@ -42,6 +42,18 @@ python main.py "quanto cada UF faturou em pedidos entregues?"
 
 Sem argumento, `python main.py` entra em modo interativo.
 
+## Testes
+
+```bash
+pip install pytest
+pytest
+```
+
+Os testes cobrem a parte critica: o guarda-corpo de leitura. Como o SQL vem de
+um LLM, ele e tratado como entrada nao-confiavel — os testes garantem que
+INSERT/UPDATE/DELETE/DROP (e ate `SELECT; DROP` encadeado) sejam barrados antes
+de tocar o banco.
+
 ## Exemplos de pergunta
 
 - "quantos clientes tem por UF?"
