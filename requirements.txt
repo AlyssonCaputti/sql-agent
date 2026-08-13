@@ -1,4 +1,6 @@
-anthropic>=0.40
+# Versoes fixadas: a API da Anthropic evolui rapido e a lib acompanha, entao
+# deixar solto e pedir pra quebrar em release nova.
+anthropic==0.121.0
 
 # dev
-pytest>=8.0
+pytest==8.4.2
