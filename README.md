@@ -4,7 +4,7 @@ Agente que responde perguntas em portugues sobre um banco de dados: recebe a
 pergunta em linguagem natural, escreve o SQL, executa (somente leitura) e
 responde com base nos numeros que vieram do banco.
 
-Usa a **API da Anthropic (Claude)** com *tool use* — o modelo nao devolve so um
+Usa a **API da Anthropic (Claude)** com *tool use*: o modelo nao devolve so um
 texto com SQL dentro; ele **chama uma ferramenta** `rodar_sql`, e eu executo a
 query passando pela minha propria validacao antes de tocar o banco. Ou seja, a
 query gerada pelo modelo e tratada como entrada nao-confiavel.
@@ -20,12 +20,12 @@ pergunta (PT)  ->  Claude escreve SQL  ->  ferramenta rodar_sql
                         resultado <- linhas do sqlite -> Claude responde (PT)
 ```
 
-- **`agente/agente.py`** — o loop do agente (Messages API + tool use).
-- **`agente/banco.py`** — introspeccao do schema e execucao **somente leitura**
+- **`agente/agente.py`**: o loop do agente (Messages API + tool use).
+- **`agente/banco.py`**: introspeccao do schema e execucao **somente leitura**
   (bloqueia INSERT/UPDATE/DELETE/DROP etc.).
-- **`agente/config.py`** — modelo, banco e leitura da chave via variavel de
+- **`agente/config.py`**: modelo, banco e leitura da chave via variavel de
   ambiente (nenhuma chave no codigo).
-- **`criar_banco.py`** — monta um `loja.db` de exemplo pra testar.
+- **`criar_banco.py`**: monta um `loja.db` de exemplo pra testar.
 
 ## Como rodar
 
@@ -50,7 +50,7 @@ pytest
 ```
 
 Os testes cobrem a parte critica: o guarda-corpo de leitura. Como o SQL vem de
-um LLM, ele e tratado como entrada nao-confiavel — os testes garantem que
+um LLM, ele e tratado como entrada nao-confiavel, e os testes garantem que
 INSERT/UPDATE/DELETE/DROP (e ate `SELECT; DROP` encadeado) sejam barrados antes
 de tocar o banco.
 
@@ -65,7 +65,7 @@ de tocar o banco.
 
 - **sqlite** de proposito: qualquer um roda sem instalar servidor de banco.
 - **Schema lido do banco em tempo de execucao** (`PRAGMA table_info`), nao
-  escrito na mao — se o banco mudar, o agente acompanha.
+  escrito na mao. Se o banco mudar, o agente acompanha.
 - **Guarda-corpo de leitura**: a validacao rejeita qualquer comando que nao seja
   `SELECT`/`WITH`. O modelo pode escrever a query, mas nao consegue alterar dados.
 - **Resultado truncado** em 50 linhas antes de voltar pro modelo, pra nao
@@ -73,7 +73,7 @@ de tocar o banco.
 
 ## Limitacoes
 
-- Banco de exemplo pequeno e ficticio — o foco e o agente, nao os dados.
+- Banco de exemplo pequeno e ficticio: o foco e o agente, nao os dados.
 - So leitura: nao serve pra pipelines de escrita.
 - Uma pergunta ambigua pode gerar uma query que responde algo diferente do que
   se queria; o agente mostra o SQL que rodou pra dar pra conferir.
