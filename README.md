@@ -1,13 +1,13 @@
 # sql-agent
 
-Agente que responde perguntas em portugues sobre um banco de dados: recebe a
+Agente que responde perguntas em português sobre um banco de dados: recebe a
 pergunta em linguagem natural, escreve o SQL, executa (somente leitura) e
-responde com base nos numeros que vieram do banco.
+responde com base nos números que vieram do banco.
 
-Usa a **API da Anthropic (Claude)** com *tool use*: o modelo nao devolve so um
+Usa a **API da Anthropic (Claude)** com *tool use*: o modelo não devolve só um
 texto com SQL dentro; ele **chama uma ferramenta** `rodar_sql`, e eu executo a
-query passando pela minha propria validacao antes de tocar o banco. Ou seja, a
-query gerada pelo modelo e tratada como entrada nao-confiavel.
+query passando pela minha própria validação antes de tocar o banco. Ou seja, a
+query gerada pelo modelo é tratada como entrada não confiável.
 
 ## Como funciona
 
@@ -15,24 +15,24 @@ query gerada pelo modelo e tratada como entrada nao-confiavel.
 pergunta (PT)  ->  Claude escreve SQL  ->  ferramenta rodar_sql
                                                    |
                                           agente/banco.py valida
-                                          (so SELECT/WITH) e executa
+                                          (só SELECT/WITH) e executa
                                                    |
                         resultado <- linhas do sqlite -> Claude responde (PT)
 ```
 
 - **`agente/agente.py`**: o loop do agente (Messages API + tool use).
-- **`agente/banco.py`**: introspeccao do schema e execucao **somente leitura**
+- **`agente/banco.py`**: introspecção do schema e execução **somente leitura**
   (bloqueia INSERT/UPDATE/DELETE/DROP etc.).
-- **`agente/config.py`**: modelo, banco e leitura da chave via variavel de
-  ambiente (nenhuma chave no codigo).
-- **`criar_banco.py`**: monta um `loja.db` de exemplo pra testar.
+- **`agente/config.py`**: modelo, banco e leitura da chave via variável de
+  ambiente (nenhuma chave no código).
+- **`criar_banco.py`**: monta um `loja.db` de exemplo para testar.
 
 ## Como rodar
 
 ```bash
 pip install -r requirements.txt
 
-# chave da Anthropic (nao fica no codigo)
+# chave da Anthropic (não fica no código)
 export ANTHROPIC_API_KEY="sk-ant-..."     # bash
 # $env:ANTHROPIC_API_KEY = "sk-ant-..."   # PowerShell
 
@@ -49,9 +49,9 @@ pip install pytest
 pytest
 ```
 
-Os testes cobrem a parte critica: o guarda-corpo de leitura. Como o SQL vem de
-um LLM, ele e tratado como entrada nao-confiavel, e os testes garantem que
-INSERT/UPDATE/DELETE/DROP (e ate `SELECT; DROP` encadeado) sejam barrados antes
+Os testes cobrem a parte crítica: o guarda-corpo de leitura. Como o SQL vem de
+um LLM, ele é tratado como entrada não confiável, e os testes garantem que
+INSERT/UPDATE/DELETE/DROP (e até `SELECT; DROP` encadeado) sejam barrados antes
 de tocar o banco.
 
 ## Exemplos de pergunta
@@ -59,21 +59,21 @@ de tocar o banco.
 - "quantos clientes tem por UF?"
 - "qual o produto mais vendido em quantidade?"
 - "qual o faturamento total de pedidos entregues, ignorando os cancelados?"
-- "quem sao os 3 clientes que mais gastaram?"
+- "quem são os 3 clientes que mais gastaram?"
 
-## Decisoes de projeto
+## Decisões de projeto
 
-- **sqlite** de proposito: qualquer um roda sem instalar servidor de banco.
-- **Schema lido do banco em tempo de execucao** (`PRAGMA table_info`), nao
-  escrito na mao. Se o banco mudar, o agente acompanha.
-- **Guarda-corpo de leitura**: a validacao rejeita qualquer comando que nao seja
-  `SELECT`/`WITH`. O modelo pode escrever a query, mas nao consegue alterar dados.
-- **Resultado truncado** em 50 linhas antes de voltar pro modelo, pra nao
+- **sqlite** de propósito: qualquer um roda sem instalar servidor de banco.
+- **Schema lido do banco em tempo de execução** (`PRAGMA table_info`), nao
+  escrito à mão. Se o banco mudar, o agente acompanha.
+- **Guarda-corpo de leitura**: a validação rejeita qualquer comando que não seja
+  `SELECT`/`WITH`. O modelo pode escrever a query, mas não consegue alterar dados.
+- **Resultado truncado** em 50 linhas antes de voltar para o modelo, para não
   estourar o contexto em perguntas do tipo "lista tudo".
 
-## Limitacoes
+## Limitações
 
-- Banco de exemplo pequeno e ficticio: o foco e o agente, nao os dados.
-- So leitura: nao serve pra pipelines de escrita.
+- Banco de exemplo pequeno e fictício: o foco é o agente, não os dados.
+- Só leitura: não serve para pipelines de escrita.
 - Uma pergunta ambigua pode gerar uma query que responde algo diferente do que
-  se queria; o agente mostra o SQL que rodou pra dar pra conferir.
+  se queria; o agente mostra o SQL que rodou para dar para conferir.
